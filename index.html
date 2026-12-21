@@ -55,7 +55,7 @@ main{
 
 .header{
  position:relative;
- min-height:180px;
+ min-height:240px;
  display:flex;
  justify-content:center;
  align-items:flex-start;
@@ -75,8 +75,8 @@ main{
  position:absolute;
  right:0;
  top:0;
- width:160px;
- height:160px;
+ width:220px;
+ height:220px;
  object-fit:cover;
  object-position:right center;
  border-radius:9px;
@@ -119,11 +119,11 @@ main{
 
 @media(max-width:500px){
  .college-photo{
-  width:115px;
-  height:115px;
+  width:145px;
+  height:145px;
  }
  .header{
-  min-height:135px;
+  min-height:165px;
  }
  .university{
   font-size:11px;
@@ -256,10 +256,10 @@ async function type(id,text,delay){
 
 async function run(){
 
- // Attempt audio automatically when the page opens.
+ // Attempt to start keyboard sound automatically.
  startKeyboard();
 
- // Type the four opening messages.
+ // Opening greetings.
  for(const [id,text] of greetings){
   await type(id,text,48);
   await wait(450);
@@ -274,13 +274,12 @@ async function run(){
 
  await wait(700);
 
- // Reveal the email.
+ // Show and type the email.
  document.getElementById("emailTitle").textContent="Your Message";
 
  const box=document.getElementById("letter");
  box.style.display="block";
 
- // Type the email and keep the new text in view.
  for(let i=0;i<letter.length;i++){
   box.textContent+=letter[i];
 
