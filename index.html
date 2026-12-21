@@ -8,7 +8,10 @@
 
 <script>
 if (window.location.search) {
-  history.replaceState(null, "", location.pathname + location.hash);
+  window.history.replaceState(
+    null, "",
+    window.location.pathname + window.location.hash
+  );
 }
 </script>
 
@@ -49,21 +52,21 @@ main{
  z-index:1;
  max-width:950px;
  margin:auto;
- padding:30px 22px 70px;
+ padding:35px 22px 70px;
  text-align:center;
 }
 
 .header{
  position:relative;
- min-height:240px;
+ min-height:245px;
  display:flex;
  justify-content:center;
  align-items:flex-start;
+ padding-top:35px;
  margin-bottom:30px;
 }
 
 .university{
- padding-top:25px;
  font-size:14px;
  letter-spacing:2px;
  color:#f4d58b;
@@ -78,7 +81,7 @@ main{
  width:220px;
  height:220px;
  object-fit:cover;
- object-position:right center;
+ object-position:center;
  border-radius:9px;
  box-shadow:0 0 18px #0008;
 }
@@ -110,11 +113,9 @@ main{
  display:none;
  text-align:left;
  white-space:pre-wrap;
- overflow-wrap:anywhere;
  font:18px/1.9 Arial,sans-serif;
  max-width:800px;
  margin:30px auto;
- padding-bottom:100px;
 }
 
 @media(max-width:500px){
@@ -122,20 +123,20 @@ main{
   width:145px;
   height:145px;
  }
- .header{
-  min-height:165px;
- }
  .university{
   font-size:11px;
   letter-spacing:1px;
-  max-width:160px;
-  padding-top:15px;
+  max-width:180px;
+ }
+ .header{
+  min-height:175px;
  }
 }
 </style>
 </head>
 
 <body>
+
 <div class="snow"></div>
 <div class="tree">🎄</div>
 
@@ -195,28 +196,51 @@ let audio=null;
 let audioReady=false;
 let greetingFinished=false;
 
-function startKeyboard(){
+function prepareKeyboardAudio(){
  try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return;
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
 
-  audio=new AC();
+  audio=new AudioContextClass();
 
   audio.resume().then(()=>{
    audioReady=(audio.state==="running");
   }).catch(()=>{});
- }catch(e){}
+ }catch(error){}
 }
 
+// Try to start audio automatically when the page opens.
+// Browsers may block sound until the visitor interacts.
+prepareKeyboardAudio();
+
+// If the browser blocks autoplay, resume audio on the first
+// ordinary interaction. No special play button is displayed.
+async function unlockAudio(){
+ if(!audio || greetingFinished)return;
+ try{
+  await audio.resume();
+  audioReady=(audio.state==="running");
+ }catch(error){}
+}
+
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+document.addEventListener("keydown",unlockAudio,{once:true});
+
 function keyboardSound(){
- if(!audio || !audioReady || greetingFinished)return;
+ if(!audio || !audioReady ||
+    audio.state!=="running" || greetingFinished)return;
 
  const now=audio.currentTime;
- const length=Math.floor(audio.sampleRate*.045);
- const buffer=audio.createBuffer(1,length,audio.sampleRate);
+
+ const buffer=audio.createBuffer(
+  1,
+  Math.floor(audio.sampleRate*.025),
+  audio.sampleRate
+ );
+
  const data=buffer.getChannelData(0);
 
- for(let i=0;i<length;i++){
+ for(let i=0;i<data.length;i++){
   data[i]=(Math.random()*2-1);
  }
 
@@ -224,20 +248,20 @@ function keyboardSound(){
  noise.buffer=buffer;
 
  const filter=audio.createBiquadFilter();
- filter.type="bandpass";
- filter.frequency.value=1800;
- filter.Q.value=.7;
+ filter.type="highpass";
+ filter.frequency.value=1500;
 
  const gain=audio.createGain();
  gain.gain.setValueAtTime(.0001,now);
- gain.gain.exponentialRampToValueAtTime(.09,now+.002);
- gain.gain.exponentialRampToValueAtTime(.0001,now+.045);
+ gain.gain.exponentialRampToValueAtTime(.10,now+.002);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+.025);
 
  noise.connect(filter);
  filter.connect(gain);
  gain.connect(audio.destination);
+
  noise.start(now);
- noise.stop(now+.05);
+ noise.stop(now+.03);
 }
 
 async function type(id,text,delay){
@@ -255,11 +279,6 @@ async function type(id,text,delay){
 }
 
 async function run(){
-
- // Attempt to start keyboard sound automatically.
- startKeyboard();
-
- // Opening greetings.
  for(const [id,text] of greetings){
   await type(id,text,48);
   await wait(450);
@@ -268,38 +287,22 @@ async function run(){
  greetingFinished=true;
 
  if(audio){
-  try{await audio.close();}catch(e){}
+  try{await audio.close();}catch(error){}
   audio=null;
  }
 
  await wait(700);
 
- // Show and type the email.
  document.getElementById("emailTitle").textContent="Your Message";
 
  const box=document.getElementById("letter");
  box.style.display="block";
 
- for(let i=0;i<letter.length;i++){
-  box.textContent+=letter[i];
-
-  if(i%7===0){
-   window.scrollTo({
-    top:document.documentElement.scrollHeight,
-    behavior:"smooth"
-   });
-  }
-
-  await wait(18);
- }
-
- window.scrollTo({
-  top:document.documentElement.scrollHeight,
-  behavior:"smooth"
- });
+ await type("letter",letter,18);
 }
 
-window.addEventListener("load",run);
+run();
 </script>
+
 </body>
 </html>
