@@ -13,13 +13,9 @@ if (window.location.search) {
 </script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -28,7 +24,7 @@ body {
   font-family: Georgia, serif;
   background-color: #07152e;
   background-image:
-    linear-gradient(rgba(4,15,35,.82), rgba(4,15,35,.82)),
+    linear-gradient(rgba(4,15,35,.84), rgba(4,15,35,.84)),
     url("https://commons.wikimedia.org/wiki/Special:FilePath/Kali-dragon-icon.svg");
   background-repeat: no-repeat;
   background-position: center;
@@ -131,13 +127,8 @@ main {
 }
 
 @media(max-width:600px) {
-  main {
-    padding: 15px 14px 60px;
-  }
-
-  .header {
-    min-height: 135px;
-  }
+  main { padding: 15px 14px 60px; }
+  .header { min-height: 135px; }
 
   .college-photo {
     width: 115px;
@@ -150,29 +141,21 @@ main {
     max-width: 170px;
   }
 
-  .line {
-    font-size: clamp(20px,5vw,28px);
-  }
-
-  #letter {
-    font-size: 16px;
-  }
+  .line { font-size: clamp(20px,5vw,28px); }
+  #letter { font-size: 16px; }
 }
 </style>
 </head>
 
 <body>
-
 <div class="snow"></div>
 <div class="tree">🎄</div>
 
 <main>
-
 <header class="header">
-  <img
-    class="college-photo"
-    src="download.webp"
-    alt="City of Wolverhampton College">
+  <img class="college-photo"
+       src="download.webp"
+       alt="City of Wolverhampton College">
 
   <div class="university">
     UNIVERSITY OF WOLVERHAMPTON
@@ -188,7 +171,6 @@ main {
 
 <h2 id="emailTitle"></h2>
 <div id="letter"></div>
-
 </main>
 
 <script>
@@ -216,22 +198,23 @@ Thank you very much for your time, support and consideration.
 Kind regards,
 Ata A. Karam`;
 
-const wait = ms =>
-  new Promise(resolve => setTimeout(resolve, ms));
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 let audio = null;
 let audioReady = false;
 
-async function startKeyboard() {
+function startKeyboard() {
   try {
-    const AudioContext =
-      window.AudioContext || window.webkitAudioContext;
-
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
 
     audio = new AudioContext();
-    await audio.resume();
-    audioReady = audio.state === "running";
+
+    audio.resume().then(() => {
+      audioReady = audio.state === "running";
+    }).catch(() => {
+      audioReady = false;
+    });
   } catch (error) {
     audioReady = false;
   }
@@ -241,7 +224,7 @@ function keyboardSound() {
   if (!audio || !audioReady || audio.state !== "running") return;
 
   const now = audio.currentTime;
-  const length = Math.floor(audio.sampleRate * .035);
+  const length = Math.floor(audio.sampleRate * 0.035);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
   const data = buffer.getChannelData(0);
 
@@ -255,36 +238,34 @@ function keyboardSound() {
   const filter = audio.createBiquadFilter();
   filter.type = "bandpass";
   filter.frequency.value = 1800;
-  filter.Q.value = .8;
+  filter.Q.value = 0.8;
 
   const gain = audio.createGain();
-  gain.gain.setValueAtTime(.0001, now);
-  gain.gain.exponentialRampToValueAtTime(.16, now + .003);
-  gain.gain.exponentialRampToValueAtTime(.0001, now + .035);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
 
   noise.connect(filter);
   filter.connect(gain);
   gain.connect(audio.destination);
-
   noise.start(now);
-  noise.stop(now + .04);
+  noise.stop(now + 0.04);
 
   const oscillator = audio.createOscillator();
   const clickGain = audio.createGain();
 
   oscillator.type = "square";
   oscillator.frequency.setValueAtTime(950, now);
-  oscillator.frequency.exponentialRampToValueAtTime(350, now + .018);
+  oscillator.frequency.exponentialRampToValueAtTime(350, now + 0.018);
 
-  clickGain.gain.setValueAtTime(.0001, now);
-  clickGain.gain.exponentialRampToValueAtTime(.035, now + .002);
-  clickGain.gain.exponentialRampToValueAtTime(.0001, now + .02);
+  clickGain.gain.setValueAtTime(0.0001, now);
+  clickGain.gain.exponentialRampToValueAtTime(0.035, now + 0.002);
+  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
 
   oscillator.connect(clickGain);
   clickGain.connect(audio.destination);
-
   oscillator.start(now);
-  oscillator.stop(now + .022);
+  oscillator.stop(now + 0.022);
 }
 
 function followTyping(element) {
@@ -316,13 +297,15 @@ async function type(id, text, delay) {
 }
 
 async function run() {
-  await startKeyboard();
+  // Sound starts independently; typing never waits for audio.
+  startKeyboard();
 
   for (const [id, text] of greetings) {
     await type(id, text, 48);
     await wait(450);
   }
 
+  // Stop keyboard sounds after the four greeting lines.
   if (audio) {
     await audio.close().catch(() => {});
     audio = null;
@@ -343,6 +326,5 @@ async function run() {
 
 run();
 </script>
-
 </body>
 </html>
