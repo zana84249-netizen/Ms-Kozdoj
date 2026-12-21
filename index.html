@@ -7,7 +7,7 @@
 <title>Christmas Greetings – Ms Kozdoj</title>
 
 <script>
-/* Remove tracking parameters from the address bar */
+// Remove tracking parameters from the address bar
 if (window.location.search) {
   window.history.replaceState(
     null,
@@ -128,8 +128,9 @@ main{
 <main>
 
 <header class="logos">
+
 <img class="logo"
-src="https://upload.wikimedia.org/wikipedia/commons/1/1e/Escutcheon_of_the_University_of_Wolverhampton.svg"
+src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Escutcheon_of_the_University_of_Wolverhampton.svg/960px-Escutcheon_of_the_University_of_Wolverhampton.svg.png"
 alt="University of Wolverhampton crest">
 
 <div class="university">
@@ -137,8 +138,9 @@ UNIVERSITY OF WOLVERHAMPTON
 </div>
 
 <img class="logo"
-src="https://upload.wikimedia.org/wikipedia/commons/1/1e/Escutcheon_of_the_University_of_Wolverhampton.svg"
+src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Escutcheon_of_the_University_of_Wolverhampton.svg/960px-Escutcheon_of_the_University_of_Wolverhampton.svg.png"
 alt="University of Wolverhampton crest">
+
 </header>
 
 <section id="opening">
@@ -154,6 +156,7 @@ alt="University of Wolverhampton crest">
 </main>
 
 <script>
+
 const greetings=[
 ["mainGreeting","Merry Christmas and Happy New Year, Ms Kozdoj!"],
 ["wish","I wish you a wonderful Christmas, a joyful New Year, and a happy, healthy and successful year ahead."],
@@ -181,13 +184,14 @@ Ata A. Karam`;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 let audio=null;
-let musicTimer=null;
-let musicStarted=false;
+let audioReady=false;
+let soundEnabled=false;
 let greetingFinished=false;
 
-function startMusic(){
+// Prepare audio after the visitor's first click
+function enableKeyboard(){
 
- if(musicStarted || greetingFinished)return;
+ if(soundEnabled || greetingFinished)return;
 
  try{
   const AudioContext=window.AudioContext||window.webkitAudioContext;
@@ -196,47 +200,8 @@ function startMusic(){
   audio=new AudioContext();
 
   audio.resume().then(()=>{
-
-   if(greetingFinished || musicStarted)return;
-
-   musicStarted=true;
-
-   const melody=[
-    659.25,659.25,659.25,
-    659.25,659.25,659.25,
-    659.25,783.99,523.25,587.33,659.25,
-    698.46,698.46,698.46,698.46,
-    698.46,659.25,659.25,659.25,
-    659.25,587.33,587.33,659.25,587.33,783.99
-   ];
-
-   let index=0;
-
-   function playNote(){
-
-    if(!audio || greetingFinished || audio.state!=="running")return;
-
-    const now=audio.currentTime;
-    const osc=audio.createOscillator();
-    const gain=audio.createGain();
-
-    osc.type="sine";
-    osc.frequency.value=melody[index++%melody.length];
-
-    gain.gain.setValueAtTime(0.0001,now);
-    gain.gain.exponentialRampToValueAtTime(.035,now+.08);
-    gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
-
-    osc.connect(gain);
-    gain.connect(audio.destination);
-
-    osc.start(now);
-    osc.stop(now+.5);
-   }
-
-   playNote();
-   musicTimer=setInterval(playNote,480);
-
+   audioReady=true;
+   soundEnabled=true;
   });
 
  }catch(error){
@@ -244,19 +209,46 @@ function startMusic(){
  }
 }
 
-/* First click anywhere enables music */
-document.addEventListener("click",startMusic,{once:true});
+document.addEventListener("click",enableKeyboard,{once:true});
 
-function stopMusic(){
+function keyboardSound(){
 
- greetingFinished=true;
+ if(!audio || !audioReady || audio.state!=="running" || greetingFinished)return;
 
- if(musicTimer)clearInterval(musicTimer);
+ const now=audio.currentTime;
 
- if(audio){
-  audio.close();
-  audio=null;
+ // Short mechanical keyboard click
+ const buffer=audio.createBuffer(
+  1,
+  Math.floor(audio.sampleRate*.035),
+  audio.sampleRate
+ );
+
+ const data=buffer.getChannelData(0);
+
+ for(let i=0;i<data.length;i++){
+  data[i]=(Math.random()*2-1);
  }
+
+ const noise=audio.createBufferSource();
+ noise.buffer=buffer;
+
+ const filter=audio.createBiquadFilter();
+ filter.type="highpass";
+ filter.frequency.value=1200;
+
+ const gain=audio.createGain();
+
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.exponentialRampToValueAtTime(.12,now+.003);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+.035);
+
+ noise.connect(filter);
+ filter.connect(gain);
+ gain.connect(audio.destination);
+
+ noise.start(now);
+ noise.stop(now+.04);
 }
 
 async function type(id,text,delay){
@@ -264,7 +256,13 @@ async function type(id,text,delay){
  const element=document.getElementById(id);
 
  for(const character of text){
+
   element.textContent+=character;
+
+  if(character!==" " && character!=="\n"){
+   keyboardSound();
+  }
+
   await wait(delay);
  }
 }
@@ -272,11 +270,19 @@ async function type(id,text,delay){
 async function run(){
 
  for(const [id,text] of greetings){
+
   await type(id,text,48);
   await wait(450);
+
  }
 
- stopMusic();
+ // Stop keyboard sounds after the four greeting lines
+ greetingFinished=true;
+
+ if(audio){
+  await audio.close();
+  audio=null;
+ }
 
  await wait(700);
 
@@ -284,11 +290,12 @@ async function run(){
 
  document.getElementById("letter").style.display="block";
 
+ // Email appears silently
  await type("letter",letter,18);
 }
 
 run();
-</script>
 
+</script>
 </body>
 </html>
