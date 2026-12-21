@@ -13,25 +13,16 @@ if (window.location.search) {
 </script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
   min-height: 100vh;
   color: white;
   font-family: Georgia, serif;
-  background: radial-gradient(
-    ellipse at top,
-    #24476b,
-    #07152e 65%,
-    #020817
-  );
+  background: radial-gradient(ellipse at top, #24476b, #07152e 65%, #020817);
   overflow-x: hidden;
 }
 
@@ -40,10 +31,7 @@ body {
   inset: 0;
   pointer-events: none;
   opacity: .5;
-  background-image: radial-gradient(
-    white 1px,
-    transparent 1.5px
-  );
+  background-image: radial-gradient(white 1px, transparent 1.5px);
   background-size: 45px 45px;
   z-index: 0;
 }
@@ -63,17 +51,17 @@ main {
   z-index: 1;
   max-width: 950px;
   margin: auto;
-  padding: 25px 22px 70px;
+  padding: 15px 22px 70px;
   text-align: center;
 }
 
 .header {
   position: relative;
-  min-height: 145px;
+  min-height: 220px;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 
 .university {
@@ -88,8 +76,8 @@ main {
   position: absolute;
   right: 0;
   top: 0;
-  width: 165px;
-  height: 165px;
+  width: 220px;
+  height: 220px;
   object-fit: cover;
   object-position: right center;
   border-radius: 9px;
@@ -132,17 +120,13 @@ main {
 }
 
 @media(max-width: 600px) {
-  main {
-    padding: 15px 14px 60px;
-  }
+  main { padding: 15px 14px 60px; }
 
-  .header {
-    min-height: 120px;
-  }
+  .header { min-height: 145px; }
 
   .college-photo {
-    width: 115px;
-    height: 115px;
+    width: 125px;
+    height: 125px;
   }
 
   .university {
@@ -151,58 +135,46 @@ main {
     max-width: 170px;
   }
 
-  .line {
-    font-size: clamp(20px, 5vw, 28px);
-  }
+  .line { font-size: clamp(20px, 5vw, 28px); }
 
-  #letter {
-    font-size: 16px;
-  }
+  #letter { font-size: 16px; }
 }
 </style>
 </head>
 
 <body>
-
 <div class="snow"></div>
 <div class="tree">🎄</div>
 
 <main>
-
 <header class="header">
+  <div class="university">
+    UNIVERSITY OF WOLVERHAMPTON
+  </div>
 
-<div class="university">
-UNIVERSITY OF WOLVERHAMPTON
-</div>
-
-<img
- class="college-photo"
- src="download.webp"
- alt="City of Wolverhampton College">
-
+  <img
+    class="college-photo"
+    src="download.webp"
+    alt="City of Wolverhampton College">
 </header>
 
 <section id="opening">
-
-<div class="line" id="mainGreeting"></div>
-<div class="line" id="wish"></div>
-<div class="line" id="respect"></div>
-<div class="line" id="readPrompt"></div>
-
+  <div class="line" id="mainGreeting"></div>
+  <div class="line" id="wish"></div>
+  <div class="line" id="respect"></div>
+  <div class="line" id="readPrompt"></div>
 </section>
 
 <h2 id="emailTitle"></h2>
 <div id="letter"></div>
-
 </main>
 
 <script>
-
 const greetings = [
- ["mainGreeting", "Merry Christmas and Happy New Year, Ms Kozdoj!"],
- ["wish", "I wish you a wonderful Christmas, a joyful New Year, and a happy, healthy and successful year ahead."],
- ["respect", "With Respect."],
- ["readPrompt", "Please Read the Email..."]
+  ["mainGreeting", "Merry Christmas and Happy New Year, Ms Kozdoj!"],
+  ["wish", "I wish you a wonderful Christmas, a joyful New Year, and a happy, healthy and successful year ahead."],
+  ["respect", "With Respect."],
+  ["readPrompt", "Please Read the Email..."]
 ];
 
 const letter = `Dear Ms Kozdoj,
@@ -222,17 +194,14 @@ Thank you very much for your time, support and consideration.
 Kind regards,
 Ata A. Karam`;
 
-const wait = ms =>
-  new Promise(resolve => setTimeout(resolve, ms));
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 let audio = null;
 let audioReady = false;
 
 function startKeyboard() {
   try {
-    const AudioContext =
-      window.AudioContext || window.webkitAudioContext;
-
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
 
     audio = new AudioContext();
@@ -246,12 +215,9 @@ function startKeyboard() {
 }
 
 function keyboardSound() {
-  if (!audio || !audioReady || audio.state !== "running") {
-    return;
-  }
+  if (!audio || !audioReady || audio.state !== "running") return;
 
   const now = audio.currentTime;
-
   const buffer = audio.createBuffer(
     1,
     Math.floor(audio.sampleRate * 0.035),
@@ -272,7 +238,6 @@ function keyboardSound() {
   filter.frequency.value = 1200;
 
   const gain = audio.createGain();
-
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(0.12, now + 0.003);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
@@ -307,7 +272,6 @@ async function type(id, text, delay) {
     }
 
     followTyping(element);
-
     await wait(delay);
   }
 
@@ -315,7 +279,6 @@ async function type(id, text, delay) {
 }
 
 async function run() {
-
   startKeyboard();
 
   for (const [id, text] of greetings) {
@@ -341,7 +304,6 @@ async function run() {
 }
 
 run();
-
 </script>
 </body>
 </html>
