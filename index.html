@@ -26,17 +26,12 @@ body {
   min-height: 100vh;
   color: white;
   font-family: Georgia, serif;
-
   background-color: #07152e;
   background-image:
-    linear-gradient(
-      rgba(4, 15, 35, 0.86),
-      rgba(4, 15, 35, 0.86)
-    ),
+    linear-gradient(rgba(4,15,35,.82), rgba(4,15,35,.82)),
     url("https://commons.wikimedia.org/wiki/Special:FilePath/Kali-dragon-icon.svg");
-
   background-repeat: no-repeat;
-  background-position: center center;
+  background-position: center;
   background-size: cover;
   background-attachment: fixed;
   overflow-x: hidden;
@@ -56,7 +51,7 @@ body {
   position: fixed;
   right: 2%;
   bottom: 0;
-  font-size: clamp(100px, 20vw, 220px);
+  font-size: clamp(100px,20vw,220px);
   opacity: .22;
   z-index: 0;
   pointer-events: none;
@@ -78,7 +73,7 @@ main {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 0 0 10px;
+  margin-bottom: 10px;
 }
 
 .university {
@@ -97,7 +92,6 @@ main {
   height: 165px;
   object-fit: cover;
   border-radius: 9px;
-  display: block;
 }
 
 #opening {
@@ -113,7 +107,7 @@ main {
   font-weight: bold;
   color: #ffe4a2;
   text-shadow: 0 0 15px #c99a48;
-  font-size: clamp(22px, 4vw, 35px);
+  font-size: clamp(22px,4vw,35px);
   line-height: 1.5;
   scroll-margin-top: 20px;
 }
@@ -121,7 +115,7 @@ main {
 #emailTitle {
   margin: 45px 0 25px;
   color: #f5d88b;
-  font-size: clamp(23px, 4vw, 32px);
+  font-size: clamp(23px,4vw,32px);
   scroll-margin-top: 20px;
 }
 
@@ -130,13 +124,13 @@ main {
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  font: 18px/1.9 Arial, sans-serif;
+  font: 18px/1.9 Arial,sans-serif;
   max-width: 800px;
   margin: 30px auto;
   scroll-margin-top: 25px;
 }
 
-@media(max-width: 600px) {
+@media(max-width:600px) {
   main {
     padding: 15px 14px 60px;
   }
@@ -157,7 +151,7 @@ main {
   }
 
   .line {
-    font-size: clamp(20px, 5vw, 28px);
+    font-size: clamp(20px,5vw,28px);
   }
 
   #letter {
@@ -175,8 +169,6 @@ main {
 <main>
 
 <header class="header">
-
-  <!-- Keep the existing college photo on the RIGHT -->
   <img
     class="college-photo"
     src="download.webp"
@@ -185,7 +177,6 @@ main {
   <div class="university">
     UNIVERSITY OF WOLVERHAMPTON
   </div>
-
 </header>
 
 <section id="opening">
@@ -239,9 +230,7 @@ async function startKeyboard() {
     if (!AudioContext) return;
 
     audio = new AudioContext();
-
     await audio.resume();
-
     audioReady = audio.state === "running";
   } catch (error) {
     audioReady = false;
@@ -252,9 +241,7 @@ function keyboardSound() {
   if (!audio || !audioReady || audio.state !== "running") return;
 
   const now = audio.currentTime;
-
-  // Vintage mechanical keyboard click
-  const length = Math.floor(audio.sampleRate * 0.035);
+  const length = Math.floor(audio.sampleRate * .035);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
   const data = buffer.getChannelData(0);
 
@@ -268,37 +255,36 @@ function keyboardSound() {
   const filter = audio.createBiquadFilter();
   filter.type = "bandpass";
   filter.frequency.value = 1800;
-  filter.Q.value = 0.8;
+  filter.Q.value = .8;
 
   const gain = audio.createGain();
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.003);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+  gain.gain.setValueAtTime(.0001, now);
+  gain.gain.exponentialRampToValueAtTime(.16, now + .003);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + .035);
 
   noise.connect(filter);
   filter.connect(gain);
   gain.connect(audio.destination);
 
   noise.start(now);
-  noise.stop(now + 0.04);
+  noise.stop(now + .04);
 
-  // Mechanical key tap
   const oscillator = audio.createOscillator();
   const clickGain = audio.createGain();
 
   oscillator.type = "square";
   oscillator.frequency.setValueAtTime(950, now);
-  oscillator.frequency.exponentialRampToValueAtTime(350, now + 0.018);
+  oscillator.frequency.exponentialRampToValueAtTime(350, now + .018);
 
-  clickGain.gain.setValueAtTime(0.0001, now);
-  clickGain.gain.exponentialRampToValueAtTime(0.035, now + 0.002);
-  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
+  clickGain.gain.setValueAtTime(.0001, now);
+  clickGain.gain.exponentialRampToValueAtTime(.035, now + .002);
+  clickGain.gain.exponentialRampToValueAtTime(.0001, now + .02);
 
   oscillator.connect(clickGain);
   clickGain.connect(audio.destination);
 
   oscillator.start(now);
-  oscillator.stop(now + 0.022);
+  oscillator.stop(now + .022);
 }
 
 function followTyping(element) {
@@ -306,8 +292,7 @@ function followTyping(element) {
 
   if (rect.bottom > window.innerHeight - 65) {
     window.scrollTo({
-      top: window.scrollY +
-        rect.bottom - window.innerHeight + 100,
+      top: window.scrollY + rect.bottom - window.innerHeight + 100,
       behavior: "auto"
     });
   }
