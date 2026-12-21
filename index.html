@@ -7,11 +7,9 @@
 <title>Christmas Greetings – Ms Kozdoj</title>
 
 <script>
-// Remove tracking parameters from the address bar
 if (window.location.search) {
   window.history.replaceState(
-    null,
-    "",
+    null, "",
     window.location.pathname + window.location.hash
   );
 }
@@ -26,7 +24,7 @@ body{
  color:white;
  font-family:Georgia,serif;
  background:radial-gradient(ellipse at top,#24476b,#07152e 65%,#020817);
- overflow-x:hidden
+ overflow-x:hidden;
 }
 
 .tree{
@@ -36,7 +34,7 @@ body{
  font-size:clamp(100px,20vw,220px);
  opacity:.22;
  z-index:0;
- pointer-events:none
+ pointer-events:none;
 }
 
 .snow{
@@ -46,7 +44,7 @@ body{
  opacity:.5;
  background-image:radial-gradient(white 1px,transparent 1.5px);
  background-size:45px 45px;
- z-index:0
+ z-index:0;
 }
 
 main{
@@ -55,31 +53,35 @@ main{
  max-width:950px;
  margin:auto;
  padding:35px 22px 70px;
- text-align:center
+ text-align:center;
 }
 
-.logos{
+.header{
+ position:relative;
+ min-height:125px;
  display:flex;
- justify-content:space-between;
+ justify-content:center;
  align-items:center;
- gap:15px;
- margin:10px 0 45px
-}
-
-.logo{
- width:125px;
- height:100px;
- object-fit:contain;
- background:white;
- border-radius:8px;
- padding:8px
+ margin-bottom:30px;
 }
 
 .university{
- font-size:13px;
+ font-size:14px;
  letter-spacing:2px;
  color:#f4d58b;
- max-width:240px
+ max-width:240px;
+ font-weight:bold;
+}
+
+.college-photo{
+ position:absolute;
+ right:0;
+ top:0;
+ width:105px;
+ height:auto;
+ max-height:125px;
+ object-fit:contain;
+ border-radius:5px;
 }
 
 #opening{
@@ -88,7 +90,7 @@ main{
  flex-direction:column;
  justify-content:center;
  align-items:center;
- gap:20px
+ gap:20px;
 }
 
 .line{
@@ -96,13 +98,13 @@ main{
  color:#ffe4a2;
  text-shadow:0 0 15px #c99a48;
  font-size:clamp(22px,4vw,35px);
- line-height:1.5
+ line-height:1.5;
 }
 
 #emailTitle{
  margin:55px 0 30px;
  color:#f5d88b;
- font-size:clamp(23px,4vw,32px)
+ font-size:clamp(23px,4vw,32px);
 }
 
 #letter{
@@ -111,35 +113,43 @@ main{
  white-space:pre-wrap;
  font:18px/1.9 Arial,sans-serif;
  max-width:800px;
- margin:30px auto
+ margin:30px auto;
 }
 
 @media(max-width:500px){
- .logo{width:80px;height:75px}
- .university{font-size:10px;letter-spacing:1px}
+ .college-photo{
+  width:75px;
+  max-height:100px;
+ }
+ .university{
+  font-size:11px;
+  letter-spacing:1px;
+  max-width:180px;
+ }
+ .header{
+  min-height:110px;
+ }
 }
 </style>
 </head>
 
 <body>
+
 <div class="snow"></div>
 <div class="tree">🎄</div>
 
 <main>
 
-<header class="logos">
-
-<img class="logo"
-src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Escutcheon_of_the_University_of_Wolverhampton.svg/960px-Escutcheon_of_the_University_of_Wolverhampton.svg.png"
-alt="University of Wolverhampton crest">
+<header class="header">
 
 <div class="university">
 UNIVERSITY OF WOLVERHAMPTON
 </div>
 
-<img class="logo"
-src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Escutcheon_of_the_University_of_Wolverhampton.svg/960px-Escutcheon_of_the_University_of_Wolverhampton.svg.png"
-alt="University of Wolverhampton crest">
+<img
+ class="college-photo"
+ src="college-sign-photo.webp"
+ alt="City of Wolverhampton College sign">
 
 </header>
 
@@ -158,10 +168,10 @@ alt="University of Wolverhampton crest">
 <script>
 
 const greetings=[
-["mainGreeting","Merry Christmas and Happy New Year, Ms Kozdoj!"],
-["wish","I wish you a wonderful Christmas, a joyful New Year, and a happy, healthy and successful year ahead."],
-["respect","With Respect."],
-["readPrompt","Please Read the Email..."]
+ ["mainGreeting","Merry Christmas and Happy New Year, Ms Kozdoj!"],
+ ["wish","I wish you a wonderful Christmas, a joyful New Year, and a happy, healthy and successful year ahead."],
+ ["respect","With Respect."],
+ ["readPrompt","Please Read the Email..."]
 ];
 
 const letter=`Dear Ms Kozdoj,
@@ -188,7 +198,6 @@ let audioReady=false;
 let soundEnabled=false;
 let greetingFinished=false;
 
-// Prepare audio after the visitor's first click
 function enableKeyboard(){
 
  if(soundEnabled || greetingFinished)return;
@@ -213,11 +222,11 @@ document.addEventListener("click",enableKeyboard,{once:true});
 
 function keyboardSound(){
 
- if(!audio || !audioReady || audio.state!=="running" || greetingFinished)return;
+ if(!audio || !audioReady ||
+    audio.state!=="running" || greetingFinished)return;
 
  const now=audio.currentTime;
 
- // Short mechanical keyboard click
  const buffer=audio.createBuffer(
   1,
   Math.floor(audio.sampleRate*.035),
@@ -227,7 +236,7 @@ function keyboardSound(){
  const data=buffer.getChannelData(0);
 
  for(let i=0;i<data.length;i++){
-  data[i]=(Math.random()*2-1);
+  data[i]=Math.random()*2-1;
  }
 
  const noise=audio.createBufferSource();
@@ -270,13 +279,10 @@ async function type(id,text,delay){
 async function run(){
 
  for(const [id,text] of greetings){
-
   await type(id,text,48);
   await wait(450);
-
  }
 
- // Stop keyboard sounds after the four greeting lines
  greetingFinished=true;
 
  if(audio){
@@ -290,7 +296,6 @@ async function run(){
 
  document.getElementById("letter").style.display="block";
 
- // Email appears silently
  await type("letter",letter,18);
 }
 
